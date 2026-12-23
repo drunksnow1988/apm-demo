@@ -9,18 +9,21 @@ import android.content.Context
  */
 object Apm {
     private var detector: JankDetector? = null
+    private var watchDog: WatchDog? = null
 
     fun init(context: Context, listener: JankListener) {
+        watchDog?.stop()
+        watchDog = WatchDog(listener = listener).also { it.start() }
 
         // context 先留着，后面落盘、上报要用；这一课还不用
-        detector?.stop()
-        detector = JankDetector(listener = listener).also {
-            it.start()
-        }
+//        detector?.stop()
+//        detector = JankDetector(listener = listener).also {
+//            it.start()
+//        }
     }
 
     fun stop(){
-        detector?.stop()
-        detector = null
+        watchDog?.stop()
+        watchDog = null
     }
 }
