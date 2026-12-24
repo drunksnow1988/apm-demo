@@ -1,6 +1,7 @@
-package com.michael.apm_sdk
+package com.michael.apm_sdk.store
 
 import android.content.Context
+import com.michael.apm_sdk.model.JankEvent
 import java.io.File
 
 /**
@@ -9,7 +10,7 @@ import java.io.File
  * Describe:
  */
 class EventStore(context: Context) {
-    private val file = File(context.filesDir,"apm_events.log")
+    private val file = File(context.filesDir, "apm_events.log")
 
     @Synchronized
     fun append(event: JankEvent){

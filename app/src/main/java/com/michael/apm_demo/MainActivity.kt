@@ -41,6 +41,10 @@ fun Greeting(modifier: Modifier = Modifier) {
         Button(onClick = { Thread.sleep(300) }) {
             Text("制造卡顿")
         }
+
+        Button(onClick = { Apm.uploadNow() }) {
+            Text("Upload")
+        }
     }
 }
 

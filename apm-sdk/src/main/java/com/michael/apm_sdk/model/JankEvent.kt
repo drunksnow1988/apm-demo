@@ -1,4 +1,4 @@
-package com.michael.apm_sdk
+package com.michael.apm_sdk.model
 
 /**
  *

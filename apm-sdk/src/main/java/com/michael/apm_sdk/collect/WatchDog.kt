@@ -1,8 +1,9 @@
-package com.michael.apm_sdk
-
+package com.michael.apm_sdk.collect
 
 import android.os.Handler
 import android.os.Looper
+import com.michael.apm_sdk.model.JankEvent
+import com.michael.apm_sdk.model.JankListener
 import java.util.concurrent.atomic.AtomicLong
 
 class WatchDog(

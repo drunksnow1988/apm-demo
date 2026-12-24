@@ -1,7 +1,9 @@
-package com.michael.apm_sdk
+package com.michael.apm_sdk.collect
 
 import android.os.Looper
 import android.view.Choreographer
+import com.michael.apm_sdk.model.JankEvent
+import com.michael.apm_sdk.model.JankListener
 
 /**
  *
@@ -41,7 +43,7 @@ class JankDetector(
                 listener.onJank(
                     JankEvent(
                         frameIntervalMs = intervalMs,
-                        droppedFrames = (intervalMs / 16.7 ).toInt(),
+                        droppedFrames = (intervalMs / 16.7).toInt(),
                         sdkCostMs = costMs,
                         timestampMs = System.currentTimeMillis(),
                         mainThreadStack = stack
