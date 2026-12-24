@@ -11,9 +11,16 @@ object Apm {
     private var detector: JankDetector? = null
     private var watchDog: WatchDog? = null
 
+    private var store: EventStore? = null
+
     fun init(context: Context, listener: JankListener) {
+        store = EventStore(context.applicationContext)
         watchDog?.stop()
-        watchDog = WatchDog(listener = listener).also { it.start() }
+        watchDog = WatchDog {
+            event ->
+            store?.append(event)
+            listener.onJank(event)
+        }.also { it.start() }
 
         // context 先留着，后面落盘、上报要用；这一课还不用
 //        detector?.stop()
