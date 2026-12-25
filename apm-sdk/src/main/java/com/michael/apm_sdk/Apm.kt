@@ -1,41 +1,46 @@
 package com.michael.apm_sdk
 
 import android.content.Context
-import com.michael.apm_sdk.collect.JankDetector
-import com.michael.apm_sdk.collect.WatchDog
+import android.util.Log
+import com.michael.apm_sdk.collect.JankPlugin
+import com.michael.apm_sdk.event.ApmEvent
+import com.michael.apm_sdk.event.EventSink
 import com.michael.apm_sdk.model.JankListener
+import com.michael.apm_sdk.plugin.ApmPlugin
 import com.michael.apm_sdk.store.EventStore
 import com.michael.apm_sdk.upload.Uploader
 
-/**
- *
- * Created by michael on 2026/12/23
- * Describe:
- */
 object Apm {
-    private var detector: JankDetector? = null
-    private var watchDog: WatchDog? = null
-
+    private val plugins = mutableListOf<ApmPlugin>()
     private var store: EventStore? = null
+    private var appContext: Context? = null
 
-    fun init(context: Context, listener: JankListener) {
-        store = EventStore(context.applicationContext)
-        watchDog?.stop()
-        watchDog = WatchDog { event ->
-            store?.append(event)
-            listener.onJank(event)
-        }.also { it.start() }
-
-        // context 先留着，后面落盘、上报要用；这一课还不用
-//        detector?.stop()
-//        detector = JankDetector(listener = listener).also {
-//            it.start()
-//        }
+    private val sink = object : EventSink {
+        override fun emit(event: ApmEvent) {
+            Log.d("Apm", "event type=${event.type} payload=${event.payload}")
+        }
     }
 
-    fun stop(){
-        watchDog?.stop()
-        watchDog = null
+    fun register(plugin: ApmPlugin) {
+        if (plugins.any { it.id == plugin.id }) return
+        plugins.add(plugin)
+        appContext?.let { ctx ->
+            runCatching { plugin.onInit(ctx, sink) }
+            runCatching { plugin.onStart() }
+        }
+    }
+
+    fun init(context: Context, listener: JankListener) {
+        val ctx = context.applicationContext
+        appContext = ctx
+        val eventStore = EventStore(ctx)
+        store = eventStore
+        register(JankPlugin(listener, eventStore))
+    }
+
+    fun stop() {
+        plugins.forEach { runCatching { it.onStop() } }
+        plugins.clear()
     }
 
     fun uploadNow() {
