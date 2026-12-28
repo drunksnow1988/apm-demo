@@ -17,7 +17,7 @@ object Apm {
 
     private val sink = object : EventSink {
         override fun emit(event: ApmEvent) {
-            Log.d("Apm", "event type=${event.type} payload=${event.payload}")
+            Log.d("Apm", event.toJson())
         }
     }
 

@@ -15,7 +15,7 @@ import com.michael.apm_sdk.store.EventStore
 class JankPlugin(
     private val listener: JankListener,
     private val store: EventStore
-): ApmPlugin {
+) : ApmPlugin {
 
     override val id: String = "jank"
 
@@ -30,19 +30,22 @@ class JankPlugin(
     override fun onStart() {
         watchDog?.stop()
         watchDog = WatchDog { event ->
-            store.append(event)
-            listener.onJank(event)
-            sink?.emit(
-                ApmEvent(
-                    type = "jank",
-                    ts = event.timestampMs,
-                    payload = mapOf(
-                        "intervalMs" to event.frameIntervalMs,
-                        "droppedFrames" to event.droppedFrames,
-                        "sdkCostMs" to event.sdkCostMs
-                    )
+            val apmEvent = ApmEvent(
+                type = "jank",
+                ts = event.timestampMs,
+                payload = mapOf(
+                    "intervalMs" to event.frameIntervalMs,
+                    "droppedFrames" to event.droppedFrames,
+                    "sdkCostMs" to event.sdkCostMs,
+                    "stack" to event.mainThreadStack
                 )
             )
+            store.append(apmEvent)
+            listener.onJank(event)
+            sink?.emit(
+                apmEvent
+            )
+
         }.also { it.start() }
     }
 
