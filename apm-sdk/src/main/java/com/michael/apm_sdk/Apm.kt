@@ -7,6 +7,7 @@ import com.michael.apm_sdk.event.ApmEvent
 import com.michael.apm_sdk.event.EventSink
 import com.michael.apm_sdk.model.JankListener
 import com.michael.apm_sdk.plugin.ApmPlugin
+import com.michael.apm_sdk.plugin.CrashPlugin
 import com.michael.apm_sdk.store.EventStore
 import com.michael.apm_sdk.upload.Uploader
 
@@ -36,6 +37,7 @@ object Apm {
         val eventStore = EventStore(ctx)
         store = eventStore
         register(JankPlugin(listener, eventStore))
+        register(CrashPlugin(eventStore))
     }
 
     fun stop() {

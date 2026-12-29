@@ -45,6 +45,10 @@ fun Greeting(modifier: Modifier = Modifier) {
         Button(onClick = { Apm.uploadNow() }) {
             Text("Upload")
         }
+
+        Button(onClick = { throw RuntimeException("Crash Test") }) {
+            Text("Crash")
+        }
     }
 }
 
